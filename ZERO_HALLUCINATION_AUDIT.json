@@ -1,0 +1,55 @@
+{
+  "slug": "s02-low-and-sym16-folding-bound",
+  "batch": 3,
+  "action": "NEW_REPO",
+  "repo": "kingsgold/sym16-multiplicative-complexity-bound",
+  "version": "1.0.0",
+  "author": "Zining Li",
+  "source_audits": [
+    {
+      "file": "audit_fiber.json",
+      "passed": true,
+      "info": "PASS"
+    }
+  ],
+  "source_audits_passed": true,
+  "all_passed": true,
+  "copied_files": 85,
+  "skipped_count": 5,
+  "skipped_sample": [
+    [
+      "r12_pi/PLAN.md",
+      "privacy:host_r730xd,tool_r730xd_slot"
+    ],
+    [
+      "r12_pi/REPLAY.md",
+      "privacy:host_r730xd,tool_r730xd_slot"
+    ],
+    [
+      "r12_pi/STATUS.md",
+      "excluded_name"
+    ],
+    [
+      "r12_pi/experiments.md",
+      "excluded_name"
+    ],
+    [
+      "r12_pi/prior.lock",
+      "excluded_ext:.lock"
+    ]
+  ],
+  "py_syntax_errors": [],
+  "json_errors": [],
+  "scan": {
+    "file_count": 88,
+    "total_bytes": 257757,
+    "lean_files": 7,
+    "privacy_hits": [],
+    "binary_hits": [],
+    "lean_hits": []
+  },
+  "replay": {
+    "status": "SYNTAX_AND_JSON_PASS",
+    "detail": "py_checked=46 err=0, json_checked=0 err=0; upstream cold audit receipts all_passed=True."
+  }
+}
