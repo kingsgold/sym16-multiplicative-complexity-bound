@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{1.5em}
+
+\title{A 26-AND2 Lower Bound for $\mathrm{Sym}_{16}$ Under Four-Step Weight-Preserving Folding Prefixes}
+\author{Zining Li \\ Independent Researcher}
+\date{December 31, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that every acyclic Boolean circuit computing all 16 threshold functions $T_k(x) = [\mathrm{wt}(x) \ge k]$ ($k = 1, \dots, 16$) of $\mathrm{Sym}_{16}$ over the basis $\{\wedge, \oplus, 1\}$ requires at least 26 two-input AND gates whenever it begins with four consecutive weight-preserving, dimension-dropping single-AND folding steps between length-16 binary linear codes containing the all-ones vector. Suffix depth and reuse of earlier wires are unrestricted. Four such folding steps produce exactly two 12-variable endpoint shapes classified by block multiplicities $(m_1, m_2, m_4, m_8)$: $(8,4,0,0)$ and $(10,1,1,0)$. Each endpoint contains $50{,}955{,}971$ three-equation nine-dimensional cores, $698{,}027$ ten-dimensional cores, and $2{,}047$ eleven-dimensional cores. Both endpoints close to demand 7 via strong-table descent, an endpoint-specific rebound proof for $(8,4,0,0)$, multi-gap parity rules, 14 parallel nine-dimensional cosets covering the hot representatives $26272$ and $79007$, six-side second-cut weaving, and 50 paid single-extension fiber tickets covering all $7{,}436$ residual product pairs. Adding 15 independent target directions and 4 folding charges yields $15 + 4 + 7 = 26$. Unprefixed multiplicative complexity remains open at $25 \le \mathrm{MC}(\mathrm{Sym}_{16}) \le 26$; arbitrary first-four AND gates lie outside our hypothesis. The companion verification archive (53 files, 76,342 bytes, largest file 257,094 bytes) ships 19 pure-\texttt{Init} Lean 4.36.0 modules (51 audited theorems, 8 axiom-free and 43 using only \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}), the 26-AND2 depth-4 witness \texttt{sym16.xag} checked over all $65{,}536$ inputs in Python and C++17, 10 sequential cold-audit gate receipts covering 36 cold jobs, and 14 final archive tables, passing 9/9 destructive negative controls. Finite column-multiset searches, low-degree support tests, orbit enumerations, and truth-table checks run outside Lean.
+\end{abstract}
+
+\section{Introduction and Problem Scope}
+
+Multiplicative complexity counts the minimum number of two-input AND gates required to evaluate a Boolean map over the basis $\{\wedge, \oplus, 1\}$, where XOR gates, constants, and arbitrary fan-out carry zero cost \cite{boyarPeraltaPochuev2000,boyarPeralta2010}. Low AND-count circuits matter in symmetric cryptography, multiparty computation, and homomorphic evaluation \cite{boyarFindPeralta2013,yuDeMicheli2026}. Classical linear lower-bound methods establish gate bounds over general bases \cite{schnorr1974,find2016}, while exact studies determine optimal counts for small numbers of variables \cite{turanPeralta2015,calik2019} and for individual symmetric functions \cite{boyarPeralta2008,brandao2019}. Recent work also develops explicit lower-bound techniques for multiplicative complexity \cite{braulov2026} and SAT-based synthesis \cite{soeken2020}.
+
+We study the simultaneous computation of all symmetric functions on 16 variables, written $\mathrm{Sym}_{16}$. Its outputs are the 16 threshold functions $T_k(x) = [\mathrm{wt}(x) \ge k]$ for $k = 1, \dots, 16$. Over $\{\wedge, \oplus, 1\}$, adding constants to the linear span of these threshold outputs recovers every weight-dependent Boolean function on $\{0,1\}^{16}$.
+
+Ma \cite{ma2026} gave a sorting-based construction achieving $U(n) = 2n - \mathrm{wt}(n) - \lfloor \log_2 n \rfloor - 1$ AND gates, giving $11, 18, 22$ for $n = 8, 12, 15$ and $26$ for $n = 16$. Ma identified $\mathrm{Sym}_{16}$ as the first unresolved case, spanning $24$ to $26$ AND gates. Our project retains the 26-AND2 depth-4 witness \texttt{sym16.xag} for the upper bound and works from a prior anchored lower bound of $25$ for the unprefixed problem (recorded as \texttt{sym16 = \{lower: 25, upper: 26, at\_most\_25: UNKNOWN\}} in all audit receipts).
+
+This paper establishes a conditional lower bound of 26 AND2 gates:
+
+\begin{quote}
+\textbf{Main Theorem (Folding-Prefix Bound).} Let $C$ be an acyclic Boolean circuit over $\{\wedge, \oplus, 1\}$ computing all 16 threshold functions $T_1, \dots, T_{16}$ on $\{0,1\}^{16}$. Suppose the first four AND gates form four consecutive folding steps between length-16 binary linear codes containing the all-ones vector $\mathbf{1}$, each using one shared AND gate and free affine operations to preserve Hamming weight pointwise while dropping code dimension by one. Then $C$ contains at least $26$ AND2 gates, with no restriction on suffix depth or wire reuse.
+\end{quote}
+
+Two boundaries apply to this result. First, the unprefixed question $25 \le \mathrm{MC}(\mathrm{Sym}_{16}) \le 26$ remains open; we do not exclude an arbitrary 25-AND2 circuit whose first four AND gates fail the folding condition. Second, Lean 4.36.0 \cite{deMoura2021,lean4v4360} formalizes the abstract charging rules, endpoint enumeration, switching lemmas, and pullback arguments in pure \texttt{Init}. All finite column-multiset searches, low-degree support checks, orbit enumerations, and truth-table evaluations run outside Lean in dual C++ and Python cold-audit pipelines.
+
+\section{Charging Model and Endpoint Classification}
+
+Fix one correct acyclic circuit $C$ restricted to an affine subspace $X \subseteq \{0,1\}^{16}$. Let $L$ be the space of affine input signals on $X$, let $S$ be the span of weight-indicator functions on $X$, and set $B = L + S$. Let $P$ denote the space of all signals computed by $C$ on $X$. We say $X$ has \emph{demand $k$} if every correct circuit $C$ satisfies $\dim((P + B)/B) \ge k$.
+
+Correctness guarantees that all threshold directions in $B$ appear in $P$. Whenever a computed gate $h \in P \setminus B$ occurs, we pay one unit of budget and measure remaining demand relative to $B + \langle h \rangle$. Restricting $C$ to a linear or affine subsheet $Y \subseteq X$ on which $h$ becomes affine allows us to invoke a proven demand bound on $Y$. If an earlier paid signal $h$ remains non-affine on a newly chosen sheet $Z$, gifting $h$ reduces the sheet's demand by at most one. Every charge refers to the same fixed ambient circuit $C$; we never splice different circuits across sheets.
+
+The full space $\{0,1\}^{16}$ contributes 15 independent non-affine target directions. Under the folding rule, each single-AND step replaces three independent columns of equal multiplicity $(k,k,k)$ by $(k,2k)$, leaving all original inputs and prior fold outputs affine on the induced linear section. After four steps, exactly two 12-variable endpoint shapes arise (classified by variable multiplicities $1, 2, 4, 8$):
+\[
+  (8, 4, 0, 0) \qquad \text{and} \qquad (10, 1, 1, 0).
+\]
+In Lean, theorem \texttt{four\_steps} in \texttt{Four.lean} verifies this exhaustive classification using \texttt{decide +kernel} with zero axioms. Each endpoint has 11 anchored non-constant linear forms, yielding $\binom{11}{3}_2 = 50{,}955{,}971$ three-equation nine-dimensional cores, $\binom{11}{2}_2 = 698{,}027$ ten-dimensional cores, and $\binom{11}{1}_2 = 2{,}047$ eleven-dimensional cores. Proving demand 7 on both endpoints yields $15 + 4 + 7 = 26$ via theorem \texttt{all\_four}.
+
+\section{Finite Layer Closure and Ten-Gate Audit DAG}
+
+\subsection{Direct Strong Coverage}
+
+Table~\ref{tab:endpoints} contrasts the direct strong-table descent against the final closure achieved by combining the rebound rule, parallel nine-dimensional cosets, eight-dimensional patching, six-side weaving, and paid single-extension fiber tickets.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Endpoint closure counts for both 12-variable shapes after four folding steps.}
+\label{tab:endpoints}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Endpoint & Mode & Open IDs & Triples & 10D Pairs & 11D Singles & Bottoms & Demand 7 \\
+\midrule
+$(8,4,0,0)$ & Direct & \texttt{108866} & 210 & 938 & 197 & 206,586 & No \\
+$(8,4,0,0)$ & Final (\texttt{ten}) & \texttt{108866} & 210 & 0 & 0 & 0 & Yes (26) \\
+$(10,1,1,0)$ & Direct & \texttt{26272, 79007} & 2,205 & 9,285 & 931 & 1,084,289 & No \\
+$(10,1,1,0)$ & Final (\texttt{parallel cells}) & \texttt{26272, 79007} & 2,205 & 0 & 0 & 0 & Yes (26) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:layers} summarizes the global strong-table coverage at dimensions 7, 8, and 9 in the final gate \texttt{audit\_fiber.json}. Unresolved nine-dimensional IDs retain their inherited tags: 21 paired/common misses, 7 hot, and 3 low-degree support misses. The 36 ordinary conditional eight-dimensional receipts (\texttt{conditional8.txt}) and 26 odd-direction-only receipts (\texttt{odd8.txt}) form disjoint subsets of the 91 unresolved eight-dimensional representatives and are excluded from the strong table. Representative \texttt{92526} graduated to the strong eight-dimensional table by closing all exits from its free-product closure.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Global strong-table coverage in the final r12 audit (\texttt{audit\_fiber.json}).}
+\label{tab:layers}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Dim & Added vs.\ r11 & Strong Covered & Total & Unresolved & Hot Open \\
+\midrule
+7 & 0 & 52,034 & 52,142 & 108 & 98 \\
+8 & 1 (\texttt{92526}) & 109,170 & 109,261 & 91 & 81 \\
+9 & 124 & 109,230 & 109,261 & 31 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sequential Cold-Audit Gate Progression}
+
+The r12 proof executes through 10 chained cold-audit gates rooted at a common prior state (\texttt{4,328} read-only historical files verified in every gate). Each gate pairs cold dual-build C++ jobs (36 unique cold job labels total), independent C++ consumption, and a fresh pure-\texttt{Init} Lean 4.36.0 kernel replay with both \texttt{overclaim} and \texttt{underpaid} negative controls rejected. Table~\ref{tab:dag} lists the full DAG progression.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Ten sequential r12 cold-audit gates (36 unique cold jobs, all \texttt{all\_passed = true}).}
+\label{tab:dag}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Gate & Parent & Lean Mods & Controls & 9D Unres. & Open 10D $(8,4)$ & Open 10D $(10,1,1)$ \\
+\midrule
+\texttt{r12\_pi} & \texttt{prior} & 14 & 24 & 53 & 3,210 & 308,882 \\
+\texttt{sides} & \texttt{prior} & 14 & 35 & 52 & 1,666 & 308,882 \\
+\texttt{strong} & \texttt{sides} & 15 & 36 & 51 & 938 & 308,882 \\
+\texttt{ten} & \texttt{sides} & 15 & 14 & 52 & 0 & 308,882 \\
+\texttt{cap} & \texttt{strong} (+\texttt{ten}) & 16 & 26 & 38 & 0 & 213,897 \\
+\texttt{strip} & \texttt{cap} & 17 & 20 & 38 & 0 & 205,077 \\
+\texttt{parallel} & \texttt{cap} & 16 & 28 & 31 & 0 & 9,285 \\
+\texttt{patch} & \texttt{parallel} (+\texttt{strip}) & 17 & 22 & 31 & 0 & 465 \\
+\texttt{weave} & \texttt{patch} & 18 & 14 & 31 & 0 & 465 \\
+\texttt{fiber} & \texttt{weave} & 19 & 18 & 31 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Closing Both Endpoints}
+
+\subsection{First Endpoint $(8,4,0,0)$: Rebound Proof}
+
+Using the earlier \texttt{sides} complement (without relying on the later upgrade of \texttt{92526}), the only unresolved anchored nine-dimensional cores embedded in $(8,4,0,0)$ are \texttt{108731} and \texttt{108866}, each of labeled mass $210$. Extending either core to any ten-dimensional parent $X \subset (8,4,0,0)$ gives 7 nonzero coset classes per core, covering $2{,}940$ labeled incidences and $1{,}666$ distinct ten-dimensional parents. Low-degree support checks confirm that the defining form $p$ avoids both rank-4 quadratic and 3-support cubic highest-degree spaces, so $K = L(X) + \langle h \rangle$ stays closed in $D = B(X) + \langle h \rangle$ after paying the first non-affine product $h$.
+
+For the first product $g$ leaving $K$, three cases exhaust the possibilities: (1) $g$ is affine on $Y = \ker p$, so paying $g$ invokes the unconditional nine-dimensional bound 3; (2) $g$ is non-affine on $Y$ outside the risk planes, yielding conditional demand 4 on $Y$; (3) $g$ lies in the risk planes (\texttt{108731}: $(3,5)$, $(3,29)$, $(5,27)$, $(6,27)$; \texttt{108866}: $(3,5)$), where every extension of the non-$h$ linear slope $s$ to $(8,4,0,0)$ puts exactly two weight-2 block bits equal to 1, placing $Z = \ker s$ in the proven strong nine-dimensional table. Gifting $h$ on $Z$ leaves demand 3, closing all $698{,}027$ ten-dimensional cores of $(8,4,0,0)$ at demand 5 and the endpoint at demand 7 (\texttt{Rebound.lean}).
+
+\subsection{Multi-Gap Parity Rules (\texttt{cap} and \texttt{parallel})}
+
+For a non-hot nine-dimensional parent $X$, suppose the set $M$ of odd-direction-only slopes contains no complete two-dimensional plane ($s, t \in M \Rightarrow s + t \notin M$), and no direction lacks all receipts. Passing the low-degree support guard leaves only mixed-parity first-gate planes $h = pq$ with $p \in M$ and $q$ odd. At the next exit $g$ leaving $K = L + \langle h \rangle$, either $g$ lifts into a strong or ordinary conditional face, or $q$ remains odd upon restricting to an odd-direction-only face $Z$, keeping the third-tier receipt valid after gifting $h$ (\texttt{Cap.lean}). Gate \texttt{cap} adds 13 strong nine-dimensional representatives and gate \texttt{parallel} adds 7 more, leaving 31 unresolved globally and $9{,}285$ open ten-dimensional pairs in $(10,1,1,0)$.
+
+\subsection{Second Endpoint $(10,1,1,0)$: Parallel Cosets, Patching, Weaving, and Fiber Tickets}
+
+The remaining $9{,}285$ ten-dimensional pairs in $(10,1,1,0)$ arise from hot anchored nine-dimensional representatives \texttt{26272} and \texttt{79007} (labeled triple masses $1{,}575$ and $630$, sum $2{,}205$). For any ten-dimensional parent $X$ extending $Y = \{p = 0\}$ by a coset vector $w$, the first product $h$ also becomes affine on the parallel affine nine-dimensional sheet $Y' = Y + w$ (not containing $\mathbf{1}$). Proving demand 4 on $Y'$ closes that parent incidence without changing the hot status of $Y$ (\texttt{Strip.lean}).
+
+Table~\ref{tab:cosets} lists all 14 parallel cosets ($7$ nonzero syndromes each for \texttt{26272} and \texttt{79007}). After eight-dimensional patching (\texttt{patch}), 8 cosets close completely ($0$ open first planes) and 6 cosets leave $1{,}507$ open first planes across syndromes $1, 2, 3$ (reducing open ten-dimensional parents from $9{,}285$ to $465$).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{All 14 parallel nine-dimensional cosets of \texttt{26272} and \texttt{79007} from \texttt{audit\_fiber.json}.}
+\label{tab:cosets}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Rep.\ ID & Syndrome & Col.\ 2 (Planes) & Open First (post-\texttt{patch}) & Col.\ 4 (Residual Param.) \\
+\midrule
+26272 & 1 & 29 & 40 & 81 \\
+26272 & 2 & 43 & 60 & 89 \\
+26272 & 3 & 43 & 60 & 89 \\
+26272 & 4 & 29 & 0 & 0 \\
+26272 & 5 & 29 & 0 & 1 \\
+26272 & 6 & 43 & 0 & 1 \\
+26272 & 7 & 43 & 0 & 1 \\
+79007 & 1 & 37 & 129 & 131 \\
+79007 & 2 & 29 & 1,089 & 99 \\
+79007 & 3 & 37 & 129 & 131 \\
+79007 & 4 & 29 & 0 & 0 \\
+79007 & 5 & 37 & 0 & 1 \\
+79007 & 6 & 29 & 0 & 1 \\
+79007 & 7 & 37 & 0 & 1 \\
+\midrule
+Total (14 cosets) & -- & -- & 1,507 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Six-side weaving (\texttt{weave}, \texttt{Weave.lean}) examines the next product $g$ leaving $K = L + \langle h \rangle$ across all $174{,}251$ two-planes of the 10-dimensional form space. Each branch either picks a marked eight-dimensional face absorbing $g$ (scoring $2 + 3 - 1 = 4$) or fixes one of the three forms $p, q, p+q$ on either side (six affine faces where $h$ becomes affine) and picks a seven-dimensional demand-2 subface absorbing $g$ (scoring $2 + 2 = 4$). Out of $262{,}596{,}257$ checked second-plane instances, \texttt{weave} narrows the open frontier to $7{,}436$ pairs of first and second planes ($4{,}948$ mixed and $2{,}488$ pure).
+
+Finally, gate \texttt{fiber} (\texttt{Fiber.lean}) pairs each of those $7{,}436$ product pairs $(h, g)$ on $Y$ with an affine eight-dimensional sheet $Z$ and a single extension product $u$ such that: (1) a weight-preserving affine injection embeds $Z$ into $Y$, (2) both pullbacks of $h$ and $g$ fall inside $L(Z) + \langle u \rangle$, and (3) $Z$ retains demand 2 relative to $B(Z) + \langle u \rangle$. Both paid gates collapse into one extension direction $u$, delivering demand 4 on $Y$ without claiming unconditional demand 3 on $Z$. Out of 64 recorded candidate tickets in \texttt{tickets.txt} (50 paid tickets with class 1 and 14 witness candidates with class 2), \texttt{route.txt} assigns all $7{,}436$ pairs using all 50 unique paid tickets. File \texttt{exits.txt} is empty, and \texttt{coverage.txt} drops from $[15{,}435, 9{,}285, 931, 1{,}084{,}289]$ to $[0, 0, 0, 0]$, proving demand 7 on $(10,1,1,0)$.
+
+\section{Lean 4.36.0 Formalization and Offline Verification}
+
+All 19 Lean 4.36.0 modules (\texttt{v4.36.0}, commit \texttt{611c117bfaf7}) import only \texttt{Init} and earlier modules in the dependency chain. Static scanning confirms zero occurrences of \texttt{sorry}, \texttt{sorryAx}, \texttt{admit}, \texttt{unsafe}, \texttt{axiom}, \texttt{native\_decide}, \texttt{extern}, \texttt{partial}, or \texttt{implemented\_by}. Table~\ref{tab:lean} enumerates all 19 modules and the 51 audited theorems recorded in \texttt{audit\_fiber.json}; the modules also print 22 earlier helper axioms lines (73 total), and every checked line uses only subsets of \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{The 19 pure-\texttt{Init} Lean 4.36.0 modules and 51 audited \texttt{\#print axioms} theorems.}
+\label{tab:lean}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\toprule
+Module & Audited & Zero-Ax. & Audited Theorems in \texttt{audit\_fiber.json} \\
+\midrule
+\texttt{Descent} & 1 & 0 & \texttt{spend} \\
+\texttt{Cell} & 1 & 0 & \texttt{one\_obstruction} \\
+\texttt{Repair} & 1 & 0 & \texttt{repair} \\
+\texttt{Fold} & 1 & 0 & \texttt{weighted\_prefix} \\
+\texttt{Six} & 2 & 1 & \texttt{six\_steps}, \texttt{six\_prefix} \\
+\texttt{Renew} & 3 & 0 & \texttt{renew}, \texttt{finish\_shape}, \texttt{all\_six} \\
+\texttt{Five} & 4 & 1 & \texttt{five\_steps}, \texttt{two\_layers}, \texttt{five\_prefix}, \texttt{all\_five} \\
+\texttt{Pair} & 3 & 1 & \texttt{pull\_barrier}, \texttt{pair\_ticket}, \texttt{pair\_repair} \\
+\texttt{Conditional} & 3 & 0 & \texttt{present\_product}, \texttt{anchored\_exit}, \texttt{apply\_conditional} \\
+\texttt{Orbit} & 2 & 0 & \texttt{orbit\_barrier}, \texttt{missing\_generator} \\
+\texttt{Projection} & 3 & 0 & \texttt{conditional\_from\_faces}, \texttt{lift\_fibre}, \texttt{projected\_dependent} \\
+\texttt{Opposite} & 3 & 1 & \texttt{subface\_cost}, \texttt{opposite\_sheet}, \texttt{choose\_side} \\
+\texttt{Odd} & 4 & 0 & \texttt{grant\_one}, \texttt{choose\_exit}, \texttt{odd\_branch}, \texttt{even\_branch} \\
+\texttt{Four} & 4 & 1 & \texttt{four\_steps}, \texttt{three\_layers}, \texttt{four\_prefix}, \texttt{all\_four} \\
+\texttt{Rebound} & 4 & 0 & \texttt{lift\_pair}, \texttt{next\_plane}, \texttt{parent\_ticket}, \texttt{from\_ten} \\
+\texttt{Cap} & 3 & 0 & \texttt{cap\_parity}, \texttt{cap\_lift}, \texttt{cap\_cover} \\
+\texttt{Strip} & 3 & 1 & \texttt{switch\_cell}, \texttt{affine\_four}, \texttt{ten\_by\_cosets} \\
+\texttt{Weave} & 3 & 1 & \texttt{weave\_values}, \texttt{weave\_choice}, \texttt{weave\_four} \\
+\texttt{Fiber} & 3 & 1 & \texttt{fiber\_paid}, \texttt{fiber\_free}, \texttt{fiber\_pullback} \\
+\midrule
+Total (19) & 51 & 8 & 8 axiom-free; 43 inside \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begingroup\sloppy
+The companion verification archive \texttt{s02-\allowbreak low-\allowbreak and-\allowbreak sym16-\allowbreak folding-\allowbreak bound-\allowbreak r13-\allowbreak verification.tar.gz} contains 53 files (76,342 bytes compressed, largest single file 257,094 bytes). Running \texttt{reproduce\_\allowbreak all.sh} under \texttt{env -i} performs five stages inside a temporary build directory (leaving the unpacked archive clean):\par
+\endgroup
+\begin{enumerate}
+\item Checks the 26-AND2 depth-4 witness \texttt{baseline/sym16.xag} over all $2^{16} = 65{,}536$ inputs via both \texttt{verify\_circuit.py} and freshly compiled C++17 \texttt{check.cpp} (\texttt{OK 16 26 4 65536}), rejecting a single-bit tampered output in both tools (2 controls).
+\item Compiles all 19 pure-\texttt{Init} Lean 4.36.0 modules with \texttt{-DwarningAsError=true}, replays each module separately via \texttt{leanchecker -v}, checks all 73 emitted \texttt{\#print axioms} lines (exact 51/51 parity with \texttt{audit\_fiber.json}), and verifies rejection of \texttt{overclaim} ($26 \to 27$) and \texttt{underpaid} ($7 \to 6$) mutations on \texttt{Four.lean} (2 live Lean controls).
+\item Reconciles all 10 sequential cold-audit gate JSONs (36 cold jobs) and all 14 final archive tables (\texttt{after.txt}, \texttt{coverage.txt}, \texttt{tickets.txt}, \texttt{route.txt}, \texttt{exits.txt}, \texttt{pending7..9.txt}, \texttt{added8..9.txt}, \texttt{conditional8.txt}, \texttt{odd8.txt}, \texttt{misses.txt}, \texttt{transfers.txt}).
+\item Executes 5 destructive receipt/table negative controls asserting \texttt{ValueError}: injecting \texttt{sorryAx} into \texttt{all\_four}, flipping \texttt{coverage.txt} residual counts, zeroing a ticket ID in \texttt{route.txt}, dropping one row from \texttt{added9.txt}, and setting \texttt{endpoints[0].demand7 = false} (9/9 negative controls total).
+\item Scans all 53 files for email addresses, local or container absolute paths, private IP addresses, disallowed handover filenames, binaries, symlinks, cache directories, Python syntax errors, and files above 2 MiB (0 violations).
+\end{enumerate}
+
+\section{Limitations and Open Questions}
+
+This bound leaves three questions open. First, the unprefixed multiplicative complexity of $\mathrm{Sym}_{16}$ remains $25 \le \mathrm{MC}(\mathrm{Sym}_{16}) \le 26$; ruling out an unstructured 25-AND2 circuit requires analyzing prefixes that do not match the four-step folding geometry. Second, the 7 anchored hot nine-dimensional representatives (including \texttt{26272} and \texttt{79007}) remain unresolved in the global strong table; parallel cosets closed their parent incidences inside $(10,1,1,0)$ without proving demand 4 on those hot cores directly. Third, while Lean 4.36.0 checks the charging framework and abstract pullback lemmas, the underlying finite searches, low-degree support tests, and orbit enumerations rely on external dual C++ and Python cold audits recorded in the 10 gate JSONs rather than end-to-end Lean proof terms.
+
+\section*{Data and Code Availability}
+
+The 19 Lean 4.36.0 modules, baseline circuit and dual verifiers, 10 cold-audit gate receipts, 14 final archive tables, and standalone verifier script are packaged in \texttt{s02-\allowbreak low-\allowbreak and-\allowbreak sym16-\allowbreak folding-\allowbreak bound-\allowbreak r13-\allowbreak verification.tar.gz} under MIT (code) and CC-BY-4.0 (documentation and receipts).
+
+\begin{thebibliography}{15}
+
+\bibitem{ma2026}
+Shuheng Ma.
+\newblock The multiplicative complexity of sorting $n$ bits.
+\newblock Zenodo, November 25, 2026.
+\newblock \url{https://doi.org/10.5281/zenodo.24540863}.
+
+\bibitem{boyarPeraltaPochuev2000}
+Joan Boyar, Ren\'{e} Peralta, and Denis Pochuev.
+\newblock On the multiplicative complexity of Boolean functions over the basis $(\wedge, \oplus, 1)$.
+\newblock \emph{Theoretical Computer Science}, 235:43--57, 2000.
+\newblock \url{https://doi.org/10.1016/s0304-3975(99)00182-6}.
+
+\bibitem{boyarPeralta2008}
+Joan Boyar and Ren\'{e} Peralta.
+\newblock Tight bounds for the multiplicative complexity of symmetric functions.
+\newblock \emph{Theoretical Computer Science}, 396(1--3):223--246, 2008.
+\newblock \url{https://doi.org/10.1016/j.tcs.2008.01.030}.
+
+\bibitem{boyarPeralta2010}
+Joan Boyar and Ren\'{e} Peralta.
+\newblock A New Combinational Logic Minimization Technique with Applications to Cryptology.
+\newblock \emph{Lecture Notes in Computer Science}, pages 178--189, 2010.
+\newblock \url{https://doi.org/10.1007/978-3-642-13193-6_16}.
+
+\bibitem{boyarFindPeralta2013}
+Joan Boyar, Magnus Find, and Ren\'{e} Peralta.
+\newblock Four Measures of Nonlinearity.
+\newblock \emph{Lecture Notes in Computer Science}, pages 61--72, 2013.
+\newblock \url{https://doi.org/10.1007/978-3-642-38233-8_6}.
+
+\bibitem{turanPeralta2015}
+Meltem Turan S\"{o}nmez and Ren\'{e} Peralta.
+\newblock The Multiplicative Complexity of Boolean Functions on Four and Five Variables.
+\newblock \emph{Lecture Notes in Computer Science}, pages 21--33, 2015.
+\newblock \url{https://doi.org/10.1007/978-3-319-16363-5_2}.
+
+\bibitem{calik2019}
+\c{C}a\u{g}da\c{s} \c{C}al{\i}k, Meltem S\"{o}nmez Turan, and Ren\'{e} Peralta.
+\newblock The multiplicative complexity of 6-variable Boolean functions.
+\newblock \emph{Cryptography and Communications}, 11:93--107, 2019.
+\newblock \url{https://doi.org/10.1007/s12095-018-0297-2}.
+
+\bibitem{brandao2019}
+Lu\'{i}s T. A. N. Brand\~{a}o, \c{C}a\u{g}da\c{s} \c{C}al{\i}k, Meltem S\"{o}nmez Turan, and Ren\'{e} Peralta.
+\newblock Upper bounds on the multiplicative complexity of symmetric Boolean functions.
+\newblock \emph{Cryptography and Communications}, 11:1339--1362, 2019.
+\newblock \url{https://doi.org/10.1007/s12095-019-00377-3}.
+
+\bibitem{schnorr1974}
+C. P. Schnorr.
+\newblock Zwei lineare untere Schranken f\"{u}r die Komplexit\"{a}t Boolescher Funktionen.
+\newblock \emph{Computing}, 13(2):155--171, 1974.
+\newblock \url{https://doi.org/10.1007/bf02246615}.
+
+\bibitem{find2016}
+Magnus Gausdal Find, Alexander Golovnev, Edward A. Hirsch, and Alexander S. Kulikov.
+\newblock A Better-Than-$3n$ Lower Bound for the Circuit Complexity of an Explicit Function.
+\newblock In \emph{2016 IEEE 57th Annual Symposium on Foundations of Computer Science (FOCS)}, pages 89--98, 2016.
+\newblock \url{https://doi.org/10.1109/focs.2016.19}.
+
+\bibitem{soeken2020}
+Mathias Soeken.
+\newblock Determining the Multiplicative Complexity of Boolean Functions using SAT.
+\newblock arXiv:2005.01778, May 4, 2020.
+\newblock \url{https://arxiv.org/abs/2005.01778}.
+
+\bibitem{yuDeMicheli2026}
+Mingfei Yu and Giovanni De Micheli.
+\newblock Faster Homomorphic Operations and Beyond: Expediting Homomorphic Computation via Boolean Circuit Optimization.
+\newblock \emph{Journal of Cryptology}, 39(1), 2026.
+\newblock \url{https://doi.org/10.1007/s00145-025-09563-4}.
+
+\bibitem{braulov2026}
+Grigorii Braulov, Nikolai Chukhin, Alexander S. Kulikov, Maksim Levitskii, Georgie Levtsov, Ivan Mihajlin, and Alexander V. Smal.
+\newblock Explicit Lower Bounds on Multiplicative Complexity.
+\newblock arXiv:2612.22834, December 14, 2026.
+\newblock \url{https://arxiv.org/abs/2612.22834}.
+
+\bibitem{deMoura2021}
+Leonardo de Moura and Sebastian Ullrich.
+\newblock The Lean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, pages 625--635, 2021.
+\newblock \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{lean4v4360}
+Lean Prover Organization.
+\newblock \texttt{leanprover/lean4}: Release \texttt{v4.36.0} (commit \texttt{611c117bfaf7}, 2026-11-16).
+\newblock \url{https://github.com/leanprover/lean4/commit/611c117bfaf7}.
+
+\end{thebibliography}
+
+\end{document}

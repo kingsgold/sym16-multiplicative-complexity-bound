@@ -1,0 +1,585 @@
+{
+  "all_passed": true,
+  "auto_submit": false,
+  "auxiliary": {},
+  "baseline": [
+    {
+      "demand7": false,
+      "open_bottoms": 671926,
+      "open_ids": [
+        95293,
+        108731,
+        108866
+      ],
+      "open_pairs": 3210,
+      "open_singles": 626,
+      "open_triples": 756,
+      "pairs": 698027,
+      "shape": [
+        8,
+        4,
+        0,
+        0
+      ],
+      "singles": 2047,
+      "triples": 50955971
+    },
+    {
+      "demand7": false,
+      "open_bottoms": 2700908,
+      "open_ids": [
+        24,
+        55,
+        263,
+        529,
+        802,
+        834,
+        946,
+        948,
+        971,
+        1003,
+        1048,
+        1614,
+        2535,
+        3494,
+        5287,
+        5842,
+        9896,
+        12350,
+        13859,
+        16151,
+        18799,
+        19077,
+        19391,
+        19810,
+        20877,
+        20985,
+        26272,
+        34075,
+        39004,
+        52881,
+        52882,
+        79007,
+        93527,
+        95204,
+        100638,
+        107506,
+        108349
+      ],
+      "open_pairs": 349127,
+      "open_singles": 2001,
+      "open_triples": 379195,
+      "pairs": 698027,
+      "shape": [
+        10,
+        1,
+        1,
+        0
+      ],
+      "singles": 2047,
+      "triples": 50955971
+    }
+  ],
+  "cells": [
+    {
+      "cuts": 323022,
+      "dimension": 8,
+      "free": 4,
+      "full": 64576,
+      "gates": 0,
+      "id": 92526,
+      "live": 128,
+      "planes": 17408,
+      "reps": 616,
+      "second": 109261516,
+      "status": "strong",
+      "swept": 17408,
+      "tried": 616,
+      "width": 12
+    },
+    {
+      "cuts": 1232,
+      "dimension": 7,
+      "free": 0,
+      "full": 901,
+      "gates": 11,
+      "id": 108766,
+      "live": 11,
+      "planes": 2667,
+      "reps": 110,
+      "second": 173382,
+      "status": "local witness",
+      "swept": 484,
+      "tried": 17,
+      "width": 8
+    }
+  ],
+  "cold_reproduced": true,
+  "conditional8": {
+    "added": [
+      18976,
+      57136,
+      83166,
+      85119,
+      90737,
+      105982,
+      106939,
+      107134,
+      107381
+    ],
+    "initial": 28,
+    "total": 36,
+    "upgraded": [
+      92526
+    ]
+  },
+  "controls": [
+    "free population",
+    "free anchor",
+    "free free plane",
+    "free slope",
+    "free isometry",
+    "free mass",
+    "free root",
+    "free first gate",
+    "free trailing",
+    "deep population",
+    "deep anchor",
+    "deep slope",
+    "deep isometry",
+    "deep mass",
+    "deep root",
+    "deep dependent",
+    "deep targets",
+    "deep trailing",
+    "lower eight",
+    "lower entry",
+    "lower basis",
+    "lower hot",
+    "lower lift",
+    "lower side type",
+    "lower receipt",
+    "lower unsupported",
+    "lower trailing",
+    "upper shape",
+    "upper count",
+    "upper identity",
+    "upper anchor",
+    "upper column",
+    "upper orbit size",
+    "upper embedding",
+    "upper incidence",
+    "upper trailing"
+  ],
+  "endpoints": [
+    {
+      "demand7": false,
+      "open_bottoms": 206586,
+      "open_ids": [
+        108866
+      ],
+      "open_pairs": 938,
+      "open_singles": 197,
+      "open_triples": 210,
+      "pairs": 698027,
+      "shape": [
+        8,
+        4,
+        0,
+        0
+      ],
+      "singles": 2047,
+      "triples": 50955971
+    },
+    {
+      "demand7": false,
+      "open_bottoms": 2700908,
+      "open_ids": [
+        24,
+        55,
+        263,
+        802,
+        946,
+        948,
+        971,
+        1048,
+        2535,
+        5287,
+        5842,
+        9896,
+        13859,
+        19077,
+        19391,
+        19810,
+        20877,
+        20985,
+        26272,
+        79007,
+        107506
+      ],
+      "open_pairs": 308882,
+      "open_singles": 2001,
+      "open_triples": 163105,
+      "pairs": 698027,
+      "shape": [
+        10,
+        1,
+        1,
+        0
+      ],
+      "singles": 2047,
+      "triples": 50955971
+    }
+  ],
+  "five_step_lower": 26,
+  "four_step_covered": false,
+  "independent_cpp": true,
+  "jobs": [
+    "third",
+    "third-cold"
+  ],
+  "layer8": {
+    "added": [
+      92526
+    ],
+    "covered": 109170,
+    "hot_open": 81,
+    "initial": 92,
+    "unresolved": 91
+  },
+  "layer9": {
+    "added": [
+      82,
+      184,
+      218,
+      529,
+      834,
+      977,
+      1003,
+      1614,
+      1796,
+      2598,
+      3494,
+      4245,
+      4537,
+      4543,
+      9922,
+      12350,
+      13023,
+      14962,
+      16151,
+      16350,
+      16567,
+      17137,
+      17347,
+      18799,
+      20916,
+      22545,
+      26269,
+      33931,
+      33934,
+      34075,
+      37082,
+      37099,
+      39004,
+      44129,
+      44652,
+      44744,
+      45239,
+      52881,
+      52882,
+      54982,
+      54985,
+      65711,
+      70695,
+      70936,
+      74716,
+      75327,
+      75329,
+      76708,
+      76714,
+      76852,
+      76875,
+      76879,
+      77161,
+      77236,
+      77339,
+      77548,
+      77875,
+      77892,
+      77948,
+      77979,
+      81470,
+      83095,
+      84311,
+      84473,
+      85446,
+      85749,
+      85809,
+      86438,
+      88034,
+      88746,
+      89032,
+      89875,
+      90685,
+      90724,
+      91017,
+      91137,
+      91223,
+      91333,
+      93527,
+      95204,
+      95293,
+      95779,
+      95873,
+      97740,
+      98889,
+      99077,
+      100589,
+      100638,
+      100685,
+      100879,
+      103765,
+      104174,
+      104417,
+      104723,
+      104852,
+      104883,
+      105006,
+      105677,
+      107180,
+      108349,
+      108538,
+      108731,
+      108761,
+      108872
+    ],
+    "covered": 109210,
+    "hot_open": 7,
+    "initial": 155,
+    "unresolved": 51
+  },
+  "lean": {
+    "axioms": {
+      "all_five": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "all_four": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "all_six": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "anchored_exit": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "apply_conditional": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "choose_exit": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "choose_side": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "conditional_from_faces": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "even_branch": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "finish_shape": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "five_prefix": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "five_steps": [],
+      "four_prefix": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "four_steps": [],
+      "free_exit_three": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "grant_one": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "inherit_three": [],
+      "lift_fibre": [
+        "propext",
+        "Quot.sound"
+      ],
+      "missing_generator": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "odd_branch": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "one_obstruction": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "opposite_sheet": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "orbit_barrier": [
+        "propext",
+        "Quot.sound"
+      ],
+      "pair_repair": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "pair_ticket": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "present_product": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "projected_dependent": [
+        "propext",
+        "Quot.sound"
+      ],
+      "pull_barrier": [],
+      "renew": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "repair": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "six_prefix": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "six_steps": [],
+      "spend": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "subface_cost": [],
+      "three_layers": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "two_layers": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "upgrade_sheet": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "weighted_prefix": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "modules": [
+      "Descent",
+      "Cell",
+      "Repair",
+      "Fold",
+      "Six",
+      "Renew",
+      "Five",
+      "Pair",
+      "Conditional",
+      "Orbit",
+      "Projection",
+      "Opposite",
+      "Odd",
+      "Four",
+      "Hot"
+    ],
+    "overclaim": "REJECT",
+    "scope": "Conditional. Concrete orbit and eligibility checks external.",
+    "underpaid": "REJECT",
+    "version": "4.36.0"
+  },
+  "local_jobs": [
+    [
+      "free",
+      "free-cold"
+    ],
+    [
+      "deep",
+      "deep-cold"
+    ]
+  ],
+  "parent": "lead_audit/check_20261229T210800.671792Z",
+  "prior": "lead_audit/check_20261229T185908.859743Z",
+  "protected": 4328,
+  "resources": {
+    "cloud": 0,
+    "cpu": 0,
+    "gpu": 0
+  },
+  "round": "r12_pi",
+  "run": "lead_audit/check_20261229T214939.028226Z",
+  "scope": "From the r11 final complement plus the affine checks. Positive witnesses stay local. Demand seven required for each four-step ending.",
+  "stats": {
+    "conditional9": 254,
+    "direct9": 26266
+  },
+  "support_open": [
+    92129,
+    98914,
+    108866
+  ],
+  "sym16": {
+    "at_most_25": "UNKNOWN",
+    "lower": 25,
+    "upper": 26
+  }
+}

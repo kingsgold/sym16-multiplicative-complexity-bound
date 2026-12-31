@@ -1,0 +1,8 @@
+name = "Sym16Folding"
+version = "0.1.0"
+defaultTargets = ["Sym16Folding"]
+moreLeanArgs = ["-j1", "-s65536", "-M1000", "-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Sym16Folding"
+roots = ["Descent", "Cell", "Repair", "Fold", "Six", "Renew", "Five", "Pair", "Conditional", "Orbit", "Projection", "Opposite", "Odd", "Four", "Rebound", "Cap", "Strip", "Weave", "Fiber"]
